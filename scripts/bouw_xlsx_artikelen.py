@@ -180,5 +180,11 @@ for slug, blocks in articles.items():
     listing_path = output.parent / "index.html"
     match = re.search(r'<(?:section|div)\b[^>]*class=["\'][^"\']*\bwo-lijst\b[^"\']*["\'][^>]*>', listing_path.read_text())
     assert match, "Missing chronological article list"
-    replace_marked(listing_path, slug, listing, match.group())
+    if ui.get("hide_listing_for_slug") == slug:
+        # Article stays live and in the menu, but leaves the chronological list.
+        start, end = f"<!-- XLSX {slug} START -->", f"<!-- XLSX {slug} END -->"
+        text = listing_path.read_text()
+        listing_path.write_text(re.sub(re.escape(start) + r".*?" + re.escape(end) + r"\n?", "", text, flags=re.S))
+    else:
+        replace_marked(listing_path, slug, listing, match.group())
     print(f"Built {slug}: {len(blocks)} content blocks; front page and article list updated.")
